@@ -21,7 +21,6 @@ export const state = () => ({
     permissions: [],
     branchList: []
   },
-
   fields: {
     id: null,
     firstName: null,

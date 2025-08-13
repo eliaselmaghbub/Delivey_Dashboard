@@ -4,22 +4,22 @@
       <b-button
         variant="primary"
         class="btn-w"
-        :disabled="loading"
-        @click="search"
+        @click="save"
       >
-        بحث
+        جديد
+      </b-button>
+      <b-button
+        variant="primary"
+        class="btn-w"
+        :disabled="loading"
+        @click="save"
+      >
+        حفظ
         <b-spinner
           v-if="loading"
           class="me-2"
           small
         />
-      </b-button>
-      <b-button
-        to="/stores-settings/stores/new"
-        variant="primary"
-        class="btn-w"
-      >
-        جديد
       </b-button>
     </b-row>
   </b-card>
@@ -29,6 +29,10 @@
 export default {
   props: {
     moduleName: {
+      type: String,
+      default: null
+    },
+    storeId: {
       type: String,
       default: null
     }
@@ -41,16 +45,26 @@ export default {
   computed: {
     display() {
       return this.$store.getters[`${this.moduleName}/display`]
+    },
+    fields() {
+      return this.$store.getters[`${this.moduleName}/fields`]
     }
   },
   methods: {
-    async search() {
-      this.loading = await true
-      await this.$store.dispatch(`${this.moduleName}/getDataByQuery`)
+    async save() {
+      this.loading = true
+      if (this.fields.id) {
+        await this.$store.dispatch(`${this.moduleName}/updateInDB`, this.storeId)
+      } else {
+        await this.$store.dispatch(`${this.moduleName}/addToDB`, this.storeId)
+      }
+      await this.$nuxt.refresh()
       this.loading = await false
     },
-    reset() {
-      this.$store.dispatch(`${this.moduleName}/resetData`)
+    async reset() {
+      this.loadingNew = await true
+      await this.$store.dispatch(`${this.moduleName}/resetData`)
+      this.loadingNew = await false
     }
   }
 }

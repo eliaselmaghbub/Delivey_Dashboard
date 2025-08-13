@@ -1,5 +1,8 @@
 export const state = () => ({
-  apiModule: '/stores',
+  apiModule: '/Store/GetStores',
+  apiModuleCreate: '/Store/CreateStore',
+  apiModuleUpdate: 'Store/UpdateStore',
+  apiModuleDelete: 'Store/DeleteStore',
   table: {
     totalItems: 0,
     allData: [],
@@ -8,13 +11,17 @@ export const state = () => ({
     page: 1,
     perPage: 25
   },
-  lists: {},
-
+  lists: {
+    usersList: []
+  },
   fields: {
+    id: null,
+    userId: null,
     name: null,
     address: null,
-    mobile: null,
-    phone: null
+    description: null,
+    email: null,
+    phoneNumber: null
   },
   display: {}
 })
@@ -33,9 +40,112 @@ export const actions = {
     commit('setTableValue', { key: 'totalItems', value: payload.length })
   },
 
-  getAllListsFromApi({ commit }, payload) {},
+  async addToDB({ state, dispatch }) {
+    try {
+      const { fields } = state
+      const formData = new FormData()
 
-  editRow({ commit }, { item }) {},
+      formData.append('Name', fields.name)
+      formData.append('Description', fields.description)
+      formData.append('PhoneNumber', fields.phoneNumber)
+      formData.append('Address', fields.address)
+      formData.append('Email', fields.email)
+      formData.append('MerchantId', fields.userId)
+      if (fields.image) {
+        formData.append('ImageFile', fields.image)
+      }
+      const { content } = await this.$axios.$post(state.apiModuleCreate, formData)
+      if (content.content == null) {
+        return this.$toast.error(content.messages[0])
+      }
+
+      await this.$toast.success('تمت عملية الإضافة بنجاح')
+      await dispatch('resetData')
+    } catch (error) {
+      this.$toast.error('Something went wrong try again later')
+    }
+  },
+
+  async updateInDB({ state, dispatch }) {
+    try {
+      const { fields } = state
+      const formData = new FormData()
+
+      formData.append('Id', fields.id)
+      formData.append('Name', fields.name)
+      formData.append('Description', fields.description)
+      formData.append('PhoneNumber', fields.phoneNumber)
+      formData.append('Address', fields.address)
+      formData.append('Email', fields.email)
+      formData.append('MerchantId', fields.userId)
+      if (fields.image) {
+        formData.append('ImageFile', fields.image)
+      }
+
+      const { content } = await this.$axios.$post(state.apiModuleUpdate, formData)
+
+      if (content.content == null) {
+        return this.$toast.error(content.messages[0])
+      }
+
+      await this.$toast.success('تمت عملية التعديل بنجاح')
+      await dispatch('resetData')
+    } catch (error) {
+      this.$toast.error('Something went wrong try again later')
+    }
+  },
+
+  editRow({ commit }, { item }) {
+    commit('setFieldValue', {
+      key: 'name',
+      value: item.name
+    })
+
+    commit('setFieldValue', {
+      key: 'address',
+      value: item.address
+    })
+
+    commit('setFieldValue', {
+      key: 'description',
+      value: item.description
+    })
+    commit('setFieldValue', {
+      key: 'phoneNumber',
+      value: item.phoneNumber
+    })
+    commit('setFieldValue', {
+      key: 'email',
+      value: item.email
+    })
+
+    commit('setFieldValue', {
+      key: 'id',
+      value: item.id
+    })
+    commit('setFieldValue', {
+      key: 'userId',
+      value: item.merchantId
+    })
+  },
+
+  async deleteFromDB({ state }, payload) {
+    try {
+      return await this.$axios.$post(`${state.apiModuleDelete}`, {
+        id: payload
+      })
+    } catch (error) {
+    }
+  },
+
+  getAllListsFromApi({ commit }, payload) {
+  },
+  getAllListsFromApiUsers({ commit }, payload) {
+    commit('setListsValue', {
+      key: 'usersList',
+      value: payload
+    })
+  },
 
   async getDataByQuery({ state, dispatch }, payload) {
     const { apiModule, fields } = state
@@ -55,21 +165,8 @@ export const actions = {
     })
 
     dispatch('getAllDataFromApi', data)
-  },
-
-  deleteFromDB({ state }, payload) {
-    try {
-      return this.$axios.$delete(`${state.apiModule}/${payload}`)
-    } catch (error) {}
-  },
-
-  resetData({ commit, state }) {
-    Object.keys(state.fields).forEach((field, i) => {
-      commit('setFieldValue', { key: field, value: null })
-    })
-
-    commit('setDisplayValue', { key: 'id', value: null })
   }
+
 }
 
 export const mutations = {

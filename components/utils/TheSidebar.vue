@@ -79,15 +79,13 @@
           icon="truck"
           route="/representativ"
         />
-      </ul>
-
-      <!-- <ul class="navigation navigation-main">
+      </ul>    <ul class="navigation navigation-main">
         <ExtendedBSLink
-          title="الزباين"
-          icon="users"
-          route="/"
+          title="المتاجر"
+          icon="list"
+          route="/stores"
         />
-      </ul> -->
+      </ul>
     </div>
   </div>
 </template>

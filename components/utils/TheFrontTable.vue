@@ -65,6 +65,11 @@
             icon="edit"
             class="text-primary mx-2"
             @click.native="editRow(data)"
+          />   <UtilsTheFIcon
+            v-if="viewIcon"
+            icon="eye"
+            class="text-primary mx-2"
+            @click.native="viewRow(data)"
           />
           <UtilsTheFIcon
             v-if="deleteLoading"
@@ -174,6 +179,10 @@ export default {
       type: Boolean,
       default: false
     },
+    viewIcon: {
+      type: Boolean,
+      default: false
+    },
     params: {
       type: Object,
       default: null
@@ -217,6 +226,9 @@ export default {
   methods: {
     editRow(data) {
       this.$store.dispatch(`${this.moduleName}/editRow`, data)
+    },
+    viewRow(data) {
+      this.$router.push({ path: `/products/${data.item.id}` })
     },
     showData(data) {
       this.$store.dispatch(`${this.moduleName}/showData`, data)

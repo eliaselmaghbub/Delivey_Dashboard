@@ -58,6 +58,10 @@ export default {
           key: 'address',
           label: 'العنوان',
           sortable: true
+        }, {
+          key: 'loyaltyPoints',
+          label: 'نقاط الولاء',
+          sortable: true
         },
 
         {
